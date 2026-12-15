@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#12304a">
+<meta name="theme-color" content="#6c5ce7"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="INC Hub">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script><script src="firebase-config.js"></script><script type="module" src="firebase-api.js"></script><title>INC Hub</title>
 <style>
 :root{--bg:#f4f6fa;--sf:#fff;--bd:#e4e8ef;--tx:#0f172a;--mu:#64748b;--pr:#2563eb;--prd:#1d4ed8;--side:#0b1220;--ok:#16a34a;--wip:#d97706;--bad:#dc2626;--r:12px;--navy:var(--pr);--line:var(--bd);--mute:var(--mu);--ink:var(--tx)}
@@ -457,4 +457,4 @@ if(CFG_OK){
  const to=setTimeout(()=>{if(!DB){fbErr="Tidak bisa memuat Firebase. Cek koneksi internet lalu muat ulang.";draw()}},12000);
  new Promise(r=>{window.__fbready=()=>r(window.FB);if(window.FB)r(window.FB)}).then(f=>{clearTimeout(to);if(!f){fbErr="Firebase belum siap. Periksa isi firebase-config.js.";draw();return}DB=f;DB.onAuth(onAuthCb)});
 }
-</script></body></html>
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
