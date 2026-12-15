@@ -22,6 +22,20 @@ label{display:block;font-weight:600;margin:12px 0 5px;font-size:12.5px;color:#33
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d5dbe5;border-radius:10px;font:inherit;background:#fff;color:var(--tx);transition:.15s}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent)}
 textarea{min-height:84px}
+#app select,#app input[type=date]{pointer-events:none}
+.cpo{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:9998;display:flex;align-items:flex-end;justify-content:center;animation:cpf .15s}
+@keyframes cpf{from{opacity:0}to{opacity:1}}@keyframes cpu{from{transform:translateY(24px)}to{transform:none}}
+.cps{width:100%;max-width:440px;background:var(--sf,#fff);color:var(--tx);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);padding:8px 0 calc(8px + env(safe-area-inset-bottom));animation:cpu .18s}
+.cps .pgr{width:34px;height:4px;border-radius:4px;background:#cbd5e1;margin:0 auto 6px}
+.cps .psh{display:flex;justify-content:space-between;align-items:center;padding:2px 14px 6px;font-size:13px;font-weight:700}.cps .psh span{font-size:11.5px;color:var(--mu);font-weight:600;cursor:pointer;padding:4px}
+.cps .pls{max-height:min(52vh,340px);overflow:auto}
+.cps .pgh2{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);background:color-mix(in srgb,var(--mu) 12%,transparent);padding:4px 14px;position:sticky;top:0}
+.cps .pit{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;border-bottom:1px solid var(--bd);cursor:pointer}.cps .pit.pon{color:var(--pr);font-weight:600;background:color-mix(in srgb,var(--pr) 9%,transparent)}.cps .pit:active{background:color-mix(in srgb,var(--pr) 14%,transparent)}
+.cps.cal{max-width:310px;border-radius:14px;padding:10px;margin:auto;align-self:center;box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.cps .pch{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}.cps .pch b{width:28px;height:28px;border:1px solid var(--bd);border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mu);cursor:pointer}
+.cps .pcg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cps .pdn{font-size:10.5px;color:var(--mu);font-weight:600;padding:3px 0}.cps .pdc{font-size:12px;height:32px;display:grid;place-items:center;border-radius:8px;cursor:pointer}.cps .pdc.ptd{border:1px solid var(--pr)}.cps .pdc.psel{background:var(--pr);color:#fff;font-weight:700}
+.cps .cf2{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--pr)}.cps .cf2 span{cursor:pointer;padding:2px 4px}.cps .cf2 span:last-child{color:var(--mu)}
+
 .cf{max-width:640px}.cf h2{font-size:13.5px;margin:2px 0 4px}.cf label{font-size:11.5px;margin:9px 0 3px}.cf input,.cf select,.cf textarea{font-size:12.5px;padding:7px 10px;border-radius:8px}.cf textarea{min-height:58px}.cf .grid{gap:8px;margin-bottom:6px}.cf button{font-size:12.5px;padding:8px 14px}.cf label.add{width:62px;height:62px;font-size:11.5px}.cf .meta,.cf .msg{font-size:11.5px}
 
 button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:var(--pr);color:#fff;cursor:pointer;transition:.15s}
@@ -291,6 +305,28 @@ const NV=[["dash","Dashboard",'<rect x="3" y="3" width="7" height="9" rx="1"/><r
 function navH(c){const b=k=>{const x=NV.find(z=>z[0]===k);return '<button class="'+((pg===k||(k==="hist"&&pg==="detail"))?"on":"")+'" onclick="go(\''+k+'\')">'+ic(x[2],c==="sn"?16:20)+'<span>'+x[1]+'</span></button>'};
  if(c==="bn")return '<nav class="bn">'+NV.map(x=>b(x[0])).join("")+'</nav>';
  return '<nav class="sn">'+[["Dashboard",["dash"]],["Aplikasi",["input","hist"]],["Pengaturan",["set"]]].map(([l,ks])=>'<div class="secl">'+l+'</div>'+ks.map(b).join("")).join("")+'</nav>'}
+/* ===== Pemilih ringkas (pengganti popup bawaan HP) ===== */
+const BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function cpClose(){const o=document.querySelector(".cpo");if(o)o.remove()}
+function cpOpen(inner,cls){cpClose();const o=document.createElement("div");o.className="cpo";o.innerHTML='<div class="cps '+(cls||"")+'">'+inner+"</div>";o.addEventListener("click",ev=>{if(ev.target===o)cpClose()});document.body.appendChild(o);return o}
+function openSel(s){const lb=s.previousElementSibling&&s.previousElementSibling.tagName==="LABEL"?s.previousElementSibling.textContent:(s.parentElement.previousElementSibling&&s.parentElement.previousElementSibling.tagName==="LABEL"?s.parentElement.previousElementSibling.textContent:"Pilih");
+ let ls="",n=0;const opt=o=>{const i=n++;return '<div class="pit'+(o.selected?" pon":"")+'" data-i="'+i+'">'+e(o.textContent)+(o.selected?"<i style=\"font-style:normal\">✓</i>":"")+"</div>"};
+ const idx=[];[...s.children].forEach(c=>{if(c.tagName==="OPTGROUP"){ls+='<div class="pgh2">'+e(c.label)+"</div>";[...c.children].forEach(o=>{idx.push(o);ls+=opt(o)})}else{idx.push(c);ls+=opt(c)}});
+ const o=cpOpen('<div class="pgr"></div><div class="psh">'+e(lb.trim())+'<span id="cpx">Tutup</span></div><div class="pls">'+ls+"</div>");
+ o.querySelector("#cpx").onclick=cpClose;o.querySelector(".pls").onclick=ev=>{const it=ev.target.closest(".pit");if(!it)return;const op=idx[+it.dataset.i];s.value=op.value;s.dispatchEvent(new Event("change",{bubbles:true}));cpClose()};
+ const on=o.querySelector(".pit.pon");if(on)on.scrollIntoView({block:"center"})}
+function openDate(inp){const t=today();let v=inp.value||t;let [y,m]=v.split("-").map(Number);m--;
+ const draw2=()=>{const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let c="";for(let i=0;i<first;i++)c+="<span></span>";
+  for(let d=1;d<=days;d++){const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");c+='<span class="pdc'+(iso===inp.value?" psel":"")+(iso===t?" ptd":"")+'" data-d="'+iso+'">'+d+"</span>"}
+  o.querySelector(".cps").innerHTML='<div class="pch"><b id="cpp">‹</b>'+BLN[m]+" "+y+'<b id="cpn">›</b></div><div class="pcg">'+["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(x=>'<span class="pdn">'+x+"</span>").join("")+c+'</div><div class="cf2"><span id="cpt">Hari ini</span><span id="cph">Hapus</span><span id="cpx">Tutup</span></div>';
+  o.querySelector("#cpp").onclick=()=>{m--;if(m<0){m=11;y--}draw2()};o.querySelector("#cpn").onclick=()=>{m++;if(m>11){m=0;y++}draw2()};
+  o.querySelector("#cpx").onclick=cpClose;o.querySelector("#cpt").onclick=()=>set(t);o.querySelector("#cph").onclick=()=>set("");
+  o.querySelector(".pcg").onclick=ev=>{const d=ev.target.closest(".pdc");if(d)set(d.dataset.d)}};
+ const set=x=>{inp.value=x;inp.dispatchEvent(new Event("change",{bubbles:true}));cpClose()};
+ const o=cpOpen("","cal");draw2()}
+document.addEventListener("click",ev=>{if(ev.target.closest(".cpo"))return;const x=ev.clientX,y=ev.clientY;
+ for(const el of document.querySelectorAll("#app select,#app input[type=date]")){if(el.disabled)continue;const r=el.getBoundingClientRect();if(r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){ev.preventDefault();el.tagName==="SELECT"?openSel(el):openDate(el);return}}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")cpClose()});
 function toast(m,t){t=t||(/gagal|salah|tidak|harus|wajib|valid|sudah|belum|boleh/i.test(m)?"err":"ok");let c=$("#toasts");if(!c){c=document.createElement("div");c.id="toasts";document.body.appendChild(c)}const d=document.createElement("div");d.className="toast "+t;d.textContent=m;c.appendChild(d);setTimeout(()=>d.remove(),3200)}
 function ask(m,ok){return new Promise(res=>{const o=document.createElement("div");o.className="mo";o.innerHTML='<div class="md"><p>'+e(m)+'</p><div class="row"><button class="alt" id="mn">Batal</button><button class="del" id="my">'+e(ok||"Ya")+'</button></div></div>';document.body.appendChild(o);const f=v=>{o.remove();res(v)};o.querySelector("#mn").onclick=()=>f(false);o.querySelector("#my").onclick=()=>f(true);o.onclick=ev=>{if(ev.target===o)f(false)}})}
 function unitPick(b,s){if(!U[b])b=Object.keys(U)[0];let l=U[b].slice();if(s&&!l.includes(s))l.unshift(s);if(!s)s=l[0];
