@@ -291,12 +291,16 @@ function navH(c){const b=k=>{const x=NV.find(z=>z[0]===k);return '<button class=
  return '<nav class="sn">'+[["Dashboard",["dash"]],["Aplikasi",["input","hist"]],["Pengaturan",["set"]]].map(([l,ks])=>'<div class="secl">'+l+'</div>'+ks.map(b).join("")).join("")+'</nav>'}
 function toast(m,t){t=t||(/gagal|salah|tidak|harus|wajib|valid|sudah|belum|boleh/i.test(m)?"err":"ok");let c=$("#toasts");if(!c){c=document.createElement("div");c.id="toasts";document.body.appendChild(c)}const d=document.createElement("div");d.className="toast "+t;d.textContent=m;c.appendChild(d);setTimeout(()=>d.remove(),3200)}
 function ask(m,ok){return new Promise(res=>{const o=document.createElement("div");o.className="mo";o.innerHTML='<div class="md"><p>'+e(m)+'</p><div class="row"><button class="alt" id="mn">Batal</button><button class="del" id="my">'+e(ok||"Ya")+'</button></div></div>';document.body.appendChild(o);const f=v=>{o.remove();res(v)};o.querySelector("#mn").onclick=()=>f(false);o.querySelector("#my").onclick=()=>f(true);o.onclick=ev=>{if(ev.target===o)f(false)}})}
+function unitPick(b,s){if(!U[b])b=Object.keys(U)[0];let l=U[b].slice();if(s&&!l.includes(s))l.unshift(s);if(!s)s=l[0];
+ return `<div class="grid"><select id="f_blok" onchange="blokCh()">${Object.keys(U).map(u=>'<option'+(u===b?" selected":"")+'>'+e(u)+'</option>').join("")}</select><select id="f_unit" onchange="setSub()">${l.map(x=>'<option'+(x===s?" selected":"")+'>'+e(x)+'</option>').join("")}</select></div><input type="hidden" id="f_sub" value="${e(b+"|"+s)}">`}
+function blokCh(){const b=$("#f_blok").value;$("#f_unit").innerHTML=U[b].map(x=>"<option>"+e(x)+"</option>").join("");setSub()}
+function setSub(){$("#f_sub").value=$("#f_blok").value+"|"+$("#f_unit").value}
 function form(){
  if(!canIn())return `<div class="msg">Hanya admin atau teknisi yang bisa input data. Masuk lewat menu Setting → Keluar.</div>`;
  const r=edit?R.find(x=>x.id===edit):{tgl:today(),unit:Object.keys(U)[0],sub:"",kks:"",masalah:"",tindakan:"",status:"Selesai"};
  return `<h2>${edit?"Edit":"Input"} Corrective Maintenance</h2>
  <div class="grid"><div><label>Tanggal mulai</label><input id="f_tgl" type="date" value="${e(r.tgl)}"></div><div><label>Tanggal selesai</label><input id="f_sel" type="date" value="${e(r.selesai||"")}"></div></div>
- <label>Unit</label><select id="f_sub">${subOpts(r.unit+"|"+r.sub,1)}</select>
+ <label>Unit</label>${unitPick(r.unit,r.sub)}
  
  <label>Nomor WO (Work Order)</label><input id="f_wo" value="${e(r.wo||"")}" placeholder="contoh: 2412345"><label>KKS / Tag number</label><input id="f_kks" value="${e(r.kks)}" placeholder="contoh: 10MBA10CP001">
  <label>Masalah / kerusakan</label><textarea id="f_mas">${e(r.masalah)}</textarea>
