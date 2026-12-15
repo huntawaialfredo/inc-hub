@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAnon() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function isMember() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return isMember() && role() == 'admin'; }
+    function canWrite() { return isMember() && (role() == 'admin' || role() == 'teknisi'); }
+    function canRead() { return isMember() || isAnon(); }
+
+    // Penanda bahwa admin pertama sudah dibuat
+    match /meta/setup {
+      allow get: if true;
+      allow create: if signedIn() && !exists(/databases/$(database)/documents/meta/setup);
+    }
+
+    // Akun: NID, nama, peran (password disimpan Firebase Authentication, bukan di sini)
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isMember());
+      allow list: if isMember();
+      allow create: if isAdmin()
+        || (request.auth.uid == uid
+            && request.resource.data.role == 'admin'
+            && !exists(/databases/$(database)/documents/meta/setup)
+            && existsAfter(/databases/$(database)/documents/meta/setup));
+      allow update: if isAdmin();
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // Data pekerjaan
+    match /jobs/{id} {
+      allow read: if canRead();
+      allow create, update: if canWrite();
+      allow delete: if isAdmin();
+    }
+
+    // Foto (terkompres)
+    match /photos/{id} {
+      allow read: if canRead();
+      allow create: if canWrite() && request.resource.data.data.size() < 900000;
+      allow delete: if isAdmin();
+    }
+  }
+}
