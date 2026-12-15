@@ -217,7 +217,7 @@ function draw(){
  if(fbErr){a.innerHTML=head()+'<main class="ctr"><div class="msg">'+e(fbErr)+'</div><div class="row"><button onclick="location.reload()">Coba lagi</button></div></main>';return}
  if(AUTH==="loading"||(me&&!ready)||(!me&&SETUP===null)){a.innerHTML=head()+'<main class="ctr"><div class="empty">Memuat data...</div></main>';return}
  if(!me&&SETUP===false){a.innerHTML=head()+`<main class="ctr"><h2>Buat Admin Pertama</h2><div class="msg">Data masih kosong. Buat akun admin dulu. Hanya admin yang bisa menginput data.</div>${adminForm("Simpan & masuk","firstAdmin()")}</main>`;return}
- if(!me){a.innerHTML=head()+`<main class="ctr"><h2>Member Login</h2><label>NID (10 karakter)</label><input id="nid" maxlength="10"><label>Password (tanggal lahir)</label><input id="pw" type="date"><div class="row"><button onclick="login()">Masuk</button><button class="alt" onclick="guest()">Tamu</button></div></main>`;return}
+ if(!me){a.innerHTML=head()+`<main class="ctr"><h2>Member Login</h2><label>NID (10 karakter)</label><input id="nid" maxlength="10"><label>Password (tanggal lahir)</label><input id="pw" type="date"><div class="row"><button onclick="login()">Masuk</button><button class="alt" onclick="guest()">Tamu</button></div>${bioGet()?`<div class="row"><button class="alt" onclick="bioLogin()">&#9757; Masuk dengan sidik jari</button></div>`:""}</main>`;return}
  let c="";
  if(pg==="dash")c=dash();else if(pg==="input")c=form();else if(pg==="hist")c=hist();else if(pg==="detail")c=detail();else if(pg==="theme")c=themePg();else c=setting();
  const T={dash:"Dashboard",input:edit?"Edit Pekerjaan":"Input Pekerjaan",hist:"Data",detail:"Detail Pekerjaan",set:"Setting",theme:"Tema"},GR={dash:"Dashboard",input:"Aplikasi",hist:"Aplikasi",detail:"Aplikasi",set:"Pengaturan",theme:"Pengaturan"},PS={dash:"Ringkasan pekerjaan corrective maintenance Instrument & Control.",input:"Catat pekerjaan corrective maintenance.",hist:"Cari, filter, dan telusuri data pekerjaan.",detail:"Informasi lengkap pekerjaan.",theme:"Pilih dan simpan tampilan aplikasi.",set:"Akun dan pengaturan aplikasi."},nu=ld("il_notif",[]).filter(x=>!x.rd).length;
@@ -238,6 +238,21 @@ async function login(){const nid=$("#nid").value.trim(),pw=$("#pw").value.replac
  try{await DB.login(nid,pw)}catch(x){eT(x)}}
 async function guest(){try{await DB.guest()}catch(x){eT(x)}}
 async function logout(){try{await DB.logout()}catch(x){eT(x)}}
+/* ===== Login sidik jari (WebAuthn, hanya di perangkat ini) ===== */
+const BIO="inc_bio";let BIO_OK=false;
+const b2a=b=>btoa(String.fromCharCode(...new Uint8Array(b))),a2b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function bioGet(){try{return JSON.parse(localStorage.getItem(BIO))}catch(x){return null}}
+try{(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()||Promise.resolve(false)).then(v=>{BIO_OK=!!v;if(me&&pg==="set")draw()}).catch(()=>{})}catch(x){}
+async function bioOn(){const pw=($("#bio_pw")||{}).value||"";const pwd=pw.replaceAll("-","");if(!me||!me.nid||!pwd){toast("Isi tanggal lahir (password) dulu","err");return}
+ try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"INC Hub"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:me.nid,displayName:me.nama},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
+  localStorage.setItem(BIO,JSON.stringify({id:b2a(c.rawId),nid:me.nid,pw:pwd}));toast("Login sidik jari diaktifkan","ok");draw()}
+ catch(x){toast("Gagal mengaktifkan sidik jari (dibatalkan atau tidak didukung)","err")}}
+function bioOff(){try{localStorage.removeItem(BIO)}catch(x){}toast("Login sidik jari dinonaktifkan","ok");draw()}
+async function bioLogin(){const b=bioGet();if(!b){return}
+ try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:a2b(b.id)}],userVerification:"required",timeout:60000}})}
+ catch(x){toast("Sidik jari dibatalkan atau tidak cocok","err");return}
+ try{await DB.login(b.nid,b.pw)}catch(x){eT(x)}}
+
 function dashC(){
  const n=s=>R.filter(r=>r.status===s).length,a=n("Selesai"),b=n("Proses"),w1=n("WS"),w2=n("WM"),pl=n("Pending"),c=w1+w2+pl,tot=R.length||1,pa=a/tot*100,pb=pa+b/tot*100,pc=pb+w1/tot*100,pd=pc+w2/tot*100;
  const rs=DU?R.filter(r=>r.unit===DU):R,g={};
@@ -325,6 +340,7 @@ function dl(t,n,m){const a=document.createElement("a");a.href=URL.createObjectUR
 
 function setting(){
  let c=`<h2>Setting</h2><div class="card"><b>${e(me.nama)}</b><div class="meta">${me.nid?RL[me.role]+" · NID "+e(me.nid):"Mode hanya lihat"}</div><div class="row"><button class="alt" onclick="logout()">Keluar</button></div></div>`;
+ if(me.nid){const b=bioGet();c+=`<h2>Sidik jari</h2><div class="card">`+(b&&b.nid===me.nid?`<div class="meta">Login sidik jari aktif di perangkat ini.</div><div class="row"><button class="del sm" onclick="bioOff()">Nonaktifkan</button></div>`:BIO_OK?`<div class="meta">Masuk lebih cepat dengan sidik jari/kunci layar HP. Masukkan tanggal lahir (password) sekali untuk mengaktifkan.</div><label>Password (tanggal lahir)</label><input id="bio_pw" type="date"><div class="row"><button class="alt" onclick="bioOn()">Aktifkan sidik jari</button></div>`:`<div class="meta">Perangkat atau browser ini belum mendukung sidik jari (butuh HTTPS dan kunci layar aktif).</div>`)+`</div>`}
  if(isAdmin())c+=`<h2>Tambah akun</h2>${adminForm("Tambah akun","addAdmin()",1)}<h2 style="margin-top:20px">Daftar akun</h2>${A.map(x=>`<div class="card"><b>${e(x.nama)}</b> <span class="meta">${e(x.nid)} · ${RL[x.role]||"Admin"}</span>${x.nid!==me.nid?` <button class="del sm" style="float:right" onclick="delAdmin('${e(x.nid)}')">Hapus</button>`:""}</div>`).join("")}
  <div class="msg">Data tersimpan di Firebase dan tersinkron langsung ke semua perangkat tim.</div><h2 style="margin-top:20px">Impor data lama</h2><div class="pn"><div class="meta">Salin data dari Google Sheets lama (URL Apps Script berakhiran /exec). Foto lama tetap tampil. Akun tidak ikut, buat ulang di atas.</div><label>URL Apps Script lama</label><input id="imp_u" placeholder="https://script.google.com/macros/s/.../exec"><div class="row"><button class="alt" onclick="importOld()">Impor data</button></div></div>`;
  if(isAdmin())c+='<h2 style="margin-top:20px">Tema</h2>'+themePg();
